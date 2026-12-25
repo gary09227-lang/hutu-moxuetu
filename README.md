@@ -9,16 +9,18 @@ npm start     # 開 http://localhost:8080
 npm test      # 規則引擎測試
 ```
 
-純靜態網站，沒有建置步驟。部署時把 `public/` 放到任何支援 HTTPS 的靜態主機即可（麥克風需要 HTTPS）。`public/_headers` 是 Netlify／Cloudflare Pages 會讀取的安全性標頭；其他平台需自行設定。
+線上版：<https://gary09227-lang.github.io/hutu-moxuetu/>（GitHub Pages，推上 `main` 就會自動更新）
+
+純靜態網站，沒有建置步驟。部署時把 `docs/` 放到任何支援 HTTPS 的靜態主機即可（麥克風需要 HTTPS）。`docs/_headers` 是 Netlify／Cloudflare Pages 會讀取的安全性標頭；其他平台需自行設定。
 
 ## 結構
 
 | 檔案 | 用途 |
 | --- | --- |
-| `public/js/engine.js` | 規則引擎與電腦對手 |
-| `public/js/net.js` | 連線與語音（PeerJS／WebRTC，另支援 claude.ai 試玩頁） |
-| `public/js/fx.js` | 特效與音效 |
-| `public/js/app.js` | 房主流程與畫面 |
+| `docs/js/engine.js` | 規則引擎與電腦對手 |
+| `docs/js/net.js` | 連線與語音（PeerJS／WebRTC，另支援 claude.ai 試玩頁） |
+| `docs/js/fx.js` | 特效與音效 |
+| `docs/js/app.js` | 房主流程與畫面 |
 
 ## 連線與隱私
 
@@ -29,4 +31,4 @@ npm test      # 規則引擎測試
 
 ## 授權與致謝
 
-非官方的愛好者作品，玩法參考桌遊 Abraca...What?（出包魔法師），與原出版社無關。`public/peerjs.min.js` 為 [PeerJS](https://peerjs.com) 1.5.5，採 MIT 授權。
+非官方的愛好者作品，玩法參考桌遊 Abraca...What?（出包魔法師），與原出版社無關。`docs/peerjs.min.js` 為 [PeerJS](https://peerjs.com) 1.5.5，採 MIT 授權。

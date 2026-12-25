@@ -1,1 +1,1 @@
-{"name":"hutu-moxuetu","version":"1.0.0","private":true,"description":"糊塗魔學徒：網頁連線推理桌遊","scripts":{"test":"node test/engine.test.js","start":"npx http-server public -p 8080 -c-1"}}
+{"name":"hutu-moxuetu","version":"1.0.0","private":true,"description":"糊塗魔學徒：網頁連線推理桌遊","scripts":{"test":"node test/engine.test.js","start":"npx http-server docs -p 8080 -c-1"}}

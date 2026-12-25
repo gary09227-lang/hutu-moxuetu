@@ -1,4 +1,4 @@
-const fs=require('fs');const src=fs.readFileSync(__dirname+"/../public/js/engine.js",'utf8');
+const fs=require('fs');const src=fs.readFileSync(__dirname+"/../docs/js/engine.js",'utf8');
 const {Engine,SPELLS}=new Function(src+';return {Engine,SPELLS}')();const A=require('assert');
 let seed=7;Engine.rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
 const total=S=>S.used.reduce((a,b)=>a+b)+S.pile.length+S.secret.length+S.seats.reduce((a,p)=>a+p.hand.length+p.secrets.length,0);
