@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#161433">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css?v=2"></head><body>
 <svg id="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#0f1030"/><stop offset=".55" stop-color="#35225f"/><stop offset="1" stop-color="#6b3a78"/></linearGradient><radialGradient id="m"><stop stop-color="#fff4cf"/><stop offset=".33" stop-color="#ffe3a0"/><stop offset=".36" stop-color="#ffcf8a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient></defs>
 <path fill="url(#a)" d="M-900 -500h2200v1300H-900z"/><g id="stars" fill="#fff"></g><circle cx="290" cy="150" r="130" fill="url(#m)"/>
@@ -44,10 +44,10 @@
 <h3>一輪結束與計分</h3><ul><li><b>用完自己所有石頭</b>：得 3 分，其他人全部倒下、不得分。</li><li><b>用法術打倒別人</b>：得 3 分，其他活著的人各得 1 分。</li><li><b>自己失誤倒下</b>：沒有贏家，活著的人各得 1 分。</li><li>活著的人，每顆祕密魔法石再加 1 分。</li></ul><p><b>先到 8 分的人獲勝。</b>同時達標時，比該輪得分，再比剩餘生命。</p>
 <h3>人數差異</h3><p>2 人開局先公開 12 顆、3 人先公開 6 顆。每輪另藏 4 顆祕密魔法石。上家是你前一位，下家是你後一位。</p></div></dialog>
 <dialog id="log"><div class="hd"><h2>施法紀錄</h2><button class="btn" data-close>關閉</button></div><div class="bd" id="logList"></div></dialog>
-<dialog id="over"><div class="hd"><h2 id="overT"></h2></div><div class="bd" id="overB"></div><div class="row"><button id="overX" class="btn">離開</button><button id="overN" class="btn gold"></button></div></dialog>
+<dialog id="over"><div class="hd"><h2 id="overT"></h2></div><p id="overS"></p><div class="bd" id="overB"></div><div class="row"><button id="overX" class="btn">離開</button><button id="overN" class="btn gold"></button></div></dialog>
 <dialog id="quit"><div class="hd"><h2>要離開這一局嗎？</h2></div><div class="bd" id="quitT"></div><div class="row" style="padding:0 18px 18px"><button class="btn" data-close>繼續玩</button><button id="quitY" class="btn gold">離開</button></div></dialog>
-<script src="js/engine.js"></script>
-<script src="js/net.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/app.js"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/net.js?v=2"></script>
+<script src="js/fx.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body></html>

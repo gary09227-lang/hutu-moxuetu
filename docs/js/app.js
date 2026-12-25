@@ -36,6 +36,7 @@ function begin(){
   G.S = Engine.newGame(seats, L.level); changed(2600);
 }
 function changed(delay){ // 狀態改變後：設定時限、安排電腦行動
+  if (advance()) return;
   clearTimeout(botT); const S = G.S, p = S.seats[S.turn];
   G.dead = G.mode === 'host' && S.phase === 'play' && !p.bot && !p.off ? Date.now() + TURN_MS + delay : 0;
   push(); plan(delay);
@@ -50,11 +51,19 @@ function plan(delay){
   }, auto ? delay : Math.max(0, G.dead - Date.now()));
 }
 const pace = S => { const e = S.evs[S.evs.length - 1]; return e.k === 'cast' ? (e.die ? 3700 : 3000) : 1500; };
+function advance(){ // 結算畫面：所有在線玩家都按了才進下一輪（或下一局）
+  const S = G.S, on = S.seats.filter(p => !p.bot && !p.off);
+  if (S.phase === 'play' || !on.some(p => p.ready) || !on.every(p => p.ready)) return false;
+  S.seats.forEach(p => { p.ready = false; });
+  if (S.phase === 'roundEnd') Engine.next(S);
+  else { const q = S.q; G.S = Engine.newGame(S.seats, S.level); G.S.evs.forEach(e => { e.q += q; }); G.S.q += q; }
+  changed(2600); return true;
+}
 function act(i, m){ // 任何玩家（含房主）的操作都經過這裡檢查
   const S = G.S; if (!S) return; let ok = false;
   if (m.a === 'cast') ok = Engine.cast(S, i, m.n);
   else if (m.a === 'end') ok = Engine.endTurn(S, i);
-  else if (m.a === 'next') { ok = S.phase === 'roundEnd' && Engine.next(S); if (ok) return changed(2600); }
+  else if (m.a === 'next' && S.phase !== 'play' && m.q === S.q && !S.seats[i].ready) { S.seats[i].ready = true; if (!advance()) push(); return; }
   if (ok) changed(pace(S));
 }
 function hostMsg(ad, m){
@@ -151,7 +160,7 @@ setInterval(() => { for (const el of document.querySelectorAll('[data-ad]')) { c
 function tidy(v){
   const int = (x, lo, hi) => Math.min(hi, Math.max(lo, Math.trunc(Number(x)) || 0)), arr = (x, max) => Array.isArray(x) ? x.slice(0, max) : [];
   if (!v || !['lobby', 'play', 'roundEnd', 'gameEnd'].includes(v.phase)) return null;
-  const seats = arr(v.seats, 5).map(p => ({name: clean(p?.name) || '？', ad: String(p?.ad ?? '').slice(0, 80), bot: !!p?.bot, off: !!p?.off, mic: !!p?.mic, hp: int(p?.hp, 0, 6), score: int(p?.score, 0, 99),
+  const seats = arr(v.seats, 5).map(p => ({name: clean(p?.name) || '？', ad: String(p?.ad ?? '').slice(0, 80), bot: !!p?.bot, off: !!p?.off, mic: !!p?.mic, ready: !!p?.ready, hp: int(p?.hp, 0, 6), score: int(p?.score, 0, 99),
     hand: arr(p?.hand, 5).map(s => ({n: int(s?.n, 0, 8), not: arr(s?.not, 8).map(n => int(n, 1, 8))})), sec: arr(p?.sec, 4).map(n => int(n, 0, 8))}));
   const top = seats.length - 1, me = int(v.me, 0, top); if (top < 0) return null;
   if (v.phase === 'lobby') return {phase: 'lobby', me, size: int(v.size, 2, 5), seats};
@@ -170,7 +179,7 @@ function onView(raw){
   const news = v.evs.filter(e => e.q > seen); seen = v.q;
   for (const e of news) logs.unshift(say(e, v)); logs.length = Math.min(logs.length, 150);
   if (news.length) { news.length = Math.min(news.length, 4); news.forEach((e, k) => queue.push({e, v: k === news.length - 1 ? v : null})); run(); }
-  else if (!busy) draw(v);
+  else if (!busy) { draw(v); verdict(); }
 }
 async function run(){
   if (busy) return; busy = true;
@@ -250,19 +259,28 @@ function status(){
   if (m.textContent !== t) m.textContent = t; m.className = myTurn() ? 'go' : '';
 }
 setInterval(status, 1000);
-function verdict(){
-  const v = shown, r = v?.res, d = $('over'); if (!r || v.phase === 'play') { if (d.open) d.close(); return; } if (d.open) return;
-  const end = v.phase === 'gameEnd', champ = r.champs.map(i => who(v, i)).join('、');
-  $('overT').textContent = end ? `🏆 ${champ}獲勝！` : r.why === 'stones' ? `${who(v, r.w)}用完所有咒語石！` : r.why === 'kill' ? `${who(v, r.w)}打倒了對手！` : '有人施法出包倒下了！';
-  $('overB').innerHTML = v.seats.map((p, i) => ({p, i})).sort((a, b) => b.p.score - a.p.score).map(({p, i}) => `<div class="rs"><span>${p.hp > 0 ? (i === r.w ? '👑' : '🧙') : '💀'} <b>${esc(who(v, i))}</b>${p.sec.length ? ` <span class="tag">🔮${p.sec.length}</span>` : ''}</span><b class="up">+${+r.gain[i]}</b><b style="color:var(--gold)">${+p.score} 分</b><div class="hand">${p.hand.map(s => `<span class="s">${+s.n}</span>`).join('')}</div></div>`).join('');
-  $('overN').textContent = end ? '再玩一局' : '下一輪'; $('overN').disabled = end && G.mode === 'guest'; if ($('overN').disabled) $('overN').textContent = '等房主再開一局';
-  d.showModal(); if (end ? r.champs.includes(v.me) : r.w === v.me) { FX.confetti(); FX.snd('win'); }
+let overQ = -1, overAt = 0;
+function verdict(){ // 每輪結算與整局勝利畫面；留在畫面上直到新的一輪真的開始
+  const v = shown, r = v?.res, d = $('over'); if (!G || !v) return;
+  if (!r || v.phase === 'play') { if (d.open) d.close(); return; }
+  const end = v.phase === 'gameEnd', first = overQ !== v.q, champ = r.champs.map(i => who(v, i)).join('、'), top = Math.max(...v.seats.map(p => p.score));
+  if (first) { overQ = v.q; overAt = Date.now() + 1800; setTimeout(verdict, 1850); }
+  $('overT').textContent = end ? `🏆 ${champ}獲勝！` : `第 ${v.round} 輪結算`;
+  const why = r.why === 'stones' ? `${who(v, r.w)}用完所有咒語石，其他人不得分。` : r.why === 'kill' ? `${who(v, r.w)}打倒了對手，得 3 分。` : '有人施法失敗倒下，活著的人各得 1 分。';
+  $('overS').textContent = why + (end ? '' : ` 先到 ${GOAL} 分獲勝，目前最高 ${top} 分。`);
+  const order = v.seats.map((p, i) => ({p, i})).sort((a, b) => r.champs.includes(b.i) - r.champs.includes(a.i) || b.p.score - a.p.score);
+  $('overB').innerHTML = order.map(({p, i}) => { const rank = 1 + v.seats.filter(q => q.score > p.score).length, old = p.score - r.gain[i];
+    return `<div class="rs${i === v.me ? ' my' : ''}"><span>${end && r.champs.includes(i) ? '🏆' : ['', '🥇', '🥈', '🥉'][rank] || '▫️'} <b>${esc(who(v, i))}</b>${p.hp > 0 ? '' : ' 💀'}${p.hp > 0 && p.sec.length ? ` <span class="tag">🔮+${p.sec.length}</span>` : ''}</span><b class="up">本輪 +${r.gain[i]}</b><b class="tot">${p.score} 分</b>
+    <div class="bar" aria-hidden="true">${Array.from({length: GOAL}, (_, k) => `<i class="${k < old ? 'a' : k < p.score ? 'b' : ''}"></i>`).join('')}</div><div class="hand">${p.hand.map(s => `<span class="s">${s.n}</span>`).join('') || '<small>石頭全部用完</small>'}</div></div>`; }).join('');
+  const people = v.seats.filter(p => !p.bot && !p.off), done = people.filter(p => p.ready).length, b = $('overN');
+  b.disabled = v.seats[v.me].ready || Date.now() < overAt;   // 剛出現時先鎖住，避免連點誤觸跳過
+  b.textContent = v.seats[v.me].ready ? `等其他玩家（${done}/${people.length}）` : end ? '再玩一局' : '下一輪';
+  if (!d.open) d.showModal();
+  if (first) { $('overB').scrollTop = 0; if (end ? r.champs.includes(v.me) : r.w === v.me) FX.snd('win'); if (end || r.w === v.me) FX.confetti(); }
 }
 $('over').oncancel = e => e.preventDefault();
-$('overN').onclick = () => {
-  $('over').close(); if (V.phase === 'roundEnd') return send({a: 'next'});
-  if (V.phase === 'gameEnd' && G.mode !== 'guest') { G.S = {...Engine.newGame(G.S.seats, G.S.level), q: G.S.q}; G.S.evs.forEach(e => e.q = ++G.S.q); changed(2600); }
-};
+$('over').onclose = () => setTimeout(verdict);   // 手機返回鍵強制關閉時再打開
+$('overN').onclick = () => { if (shown && shown.phase !== 'play') send({a: 'next', q: shown.q}); };
 $('endBtn').onclick = () => { if (myTurn() && shown.casts && !locked) { lock(); $('endBtn').disabled = true; send({a: 'end'}); } };
 
 /* ---------- 按鈕 ---------- */
