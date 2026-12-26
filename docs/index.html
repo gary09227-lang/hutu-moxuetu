@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#161433">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=2"></head><body>
+<link rel="stylesheet" href="style.css?v=3"></head><body>
 <svg id="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#0f1030"/><stop offset=".55" stop-color="#35225f"/><stop offset="1" stop-color="#6b3a78"/></linearGradient><radialGradient id="m"><stop stop-color="#fff4cf"/><stop offset=".33" stop-color="#ffe3a0"/><stop offset=".36" stop-color="#ffcf8a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient></defs>
 <path fill="url(#a)" d="M-900 -500h2200v1300H-900z"/><g id="stars" fill="#fff"></g><circle cx="290" cy="150" r="130" fill="url(#m)"/>
@@ -39,15 +39,15 @@
 <dialog id="rules"><div class="hd"><h2>遊戲規則</h2><button class="btn" data-close>關閉</button></div><div class="bd">
 <p>每人面前有 5 顆咒語石，數字朝外：<b>你看得到所有人的，唯獨看不到自己的。</b>猜出自己有什麼，把它唸出來！</p>
 <h3>輪到你時</h3><ul><li>選一個法術唸出來（至少要唸一次）。</li><li><b>你有這顆石頭</b>：成功，石頭移到場上並發動效果。可以繼續唸，但數字必須<b>大於或等於</b>上一個，也可以結束回合。</li><li><b>你沒有</b>：失敗，挨一刀失去 1 點生命並結束回合。唸 1 號古代巨龍失敗要擲骰扣 1～3 點。</li><li>回合結束後補回 5 顆，補完為止。</li></ul>
-<h3>推理小技巧</h3><p>數字幾就有幾顆（1 號只有 1 顆，8 號有 8 顆，共 36 顆）。法術按鈕下方的小格子變暗，代表已經用掉。唸錯過的數字會標在你的石頭下方，例如「非7」。</p>
+<h3>推理小技巧</h3><p>數字幾就有幾顆（1 號只有 1 顆，8 號有 8 顆，共 36 顆）。法術按鈕上的「剩 3」，代表還有 3 顆沒被用掉（可能在玩家手上、牌堆或祕密石裡）。唸錯過的數字會標在你的石頭下方，例如「非7」。</p>
 <h3>八種法術</h3><div id="book"></div>
 <h3>一輪結束與計分</h3><ul><li><b>用完自己所有石頭</b>：得 3 分，其他人全部倒下、不得分。</li><li><b>用法術打倒別人</b>：得 3 分，其他活著的人各得 1 分。</li><li><b>自己失誤倒下</b>：沒有贏家，活著的人各得 1 分。</li><li>活著的人，每顆祕密魔法石再加 1 分。</li></ul><p><b>先到 8 分的人獲勝。</b>同時達標時，比該輪得分，再比剩餘生命。</p>
 <h3>人數差異</h3><p>2 人開局先公開 12 顆、3 人先公開 6 顆。每輪另藏 4 顆祕密魔法石。上家是你前一位，下家是你後一位。</p></div></dialog>
 <dialog id="log"><div class="hd"><h2>施法紀錄</h2><button class="btn" data-close>關閉</button></div><div class="bd" id="logList"></div></dialog>
 <dialog id="over"><div class="hd"><h2 id="overT"></h2></div><p id="overS"></p><div class="bd" id="overB"></div><div class="row"><button id="overX" class="btn">離開</button><button id="overN" class="btn gold"></button></div></dialog>
 <dialog id="quit"><div class="hd"><h2>要離開這一局嗎？</h2></div><div class="bd" id="quitT"></div><div class="row" style="padding:0 18px 18px"><button class="btn" data-close>繼續玩</button><button id="quitY" class="btn gold">離開</button></div></dialog>
-<script src="js/engine.js?v=2"></script>
-<script src="js/net.js?v=2"></script>
-<script src="js/fx.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/net.js?v=3"></script>
+<script src="js/fx.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body></html>

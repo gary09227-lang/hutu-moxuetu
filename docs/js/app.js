@@ -220,6 +220,11 @@ async function play(e, v, fast){
 }
 
 /* ---------- 畫面 ---------- */
+function fit(){ // 螢幕太窄或太矮時整個牌桌等比縮小，確保所有卡牌都在畫面內
+  const w = innerWidth, h = innerHeight, wide = w >= 800 || (w >= 560 && w > h);
+  $('game').style.setProperty('--k', Math.min(1, wide ? w / 640 : w / 360, wide ? h / 470 : h / 610).toFixed(3));
+}
+addEventListener('resize', fit); fit();
 function drawRoom(v){
   shown = null; screen('room'); $('roomCode').textContent = G.code; const host = G.mode === 'host';
   $('seats').innerHTML = Array.from({length: v.size}, (_, i) => { const p = v.seats[i]; return p ? `<div class="seat" data-ad="${esc(p.ad || '')}"><span class="av">${i ? '🧙' : '👑'}</span><b>${esc(p.name)}</b>${i === v.me ? '<span class="tag">你</span>' : ''}${p.mic ? '🎙️' : ''}${p.off ? '<span class="tag">斷線</span>' : ''}</div>` : '<div class="seat bot">🤖 空位，會由電腦補上</div>'; }).join('');
@@ -235,15 +240,16 @@ function draw(v){
   const cls = (p, i) => (v.phase === 'play' && v.turn === i ? ' on' : '') + (p.hp <= 0 ? ' dead' : '');
   O.className = 'n' + (N - 1); O.style.setProperty('--n', N - 1);
   O.innerHTML = Array.from({length: N - 1}, (_, k) => { const i = (v.me + 1 + k) % N, p = v.seats[i];
-    return `<div class="p${cls(p, i)}" data-i="${i}" data-ad="${esc(p.ad)}"><div class="nm"><span class="av">${p.bot ? '🤖' : '🧙'}</span><b>${esc(p.name)}</b>${N > 2 && i === L ? '<span class="tag">下家</span>' : ''}${N > 2 && i === R ? '<span class="tag">上家</span>' : ''}${p.off ? '<span class="tag">斷線</span>' : ''}${p.mic ? '🎙️' : ''}<span class="sc">⭐${p.score}</span></div>
+    return `<div class="p${cls(p, i)}" data-i="${i}" data-ad="${esc(p.ad)}"><div class="nm"><span class="av">${p.off ? '📡' : p.bot ? '🤖' : '🧙'}</span><b>${esc(p.name)}</b>${N > 2 && i === L ? '<span class="tag">下家</span>' : ''}${N > 2 && i === R ? '<span class="tag">上家</span>' : ''}${p.mic ? '🎙️' : ''}<span class="sc">⭐${p.score}</span></div>
     <div class="hp" aria-label="生命 ${p.hp}">${hearts(p)}${p.sec.length ? `<span class="sec">🔮${p.sec.length}</span>` : ''}</div><div class="hand">${p.hand.map(s => `<span class="s">${+s.n || '?'}</span>`).join('')}</div></div>`; }).join('');
   const m = $('mine'); m.className = 'p me' + cls(me, v.me); m.dataset.i = v.me;
-  m.innerHTML = `<div class="l"><div class="nm"><span class="av">🧙‍♀️</span><b>${esc(me.name)}</b></div><div class="hp" aria-label="生命 ${me.hp}">${hearts(me)}</div><div class="nm"><span style="color:var(--gold)">⭐${me.score}/8</span><span style="font-size:12px;font-weight:500;color:var(--dim)">牌堆 ${+v.pile}</span>${me.sec.length ? `<span class="tag">🔮 ${me.sec.map(Number).join('、')}</span>` : ''}</div></div>
+  m.innerHTML = `<div class="l"><div class="nm"><span class="av">🧙‍♀️</span><b>${esc(me.name)}</b>${me.sec.length ? `<span class="tag">🔮 ${me.sec.map(Number).join('、')}</span>` : ''}</div><div class="hp" aria-label="生命 ${me.hp}">${hearts(me)}</div><div class="nm"><span style="color:var(--gold)">⭐${me.score}/8</span><span class="pile">牌堆 ${+v.pile}</span></div></div>
     <div class="hand">${me.hand.map(s => `<div class="w"><span class="s${s.n ? '' : ' q'}">${+s.n || '?'}</span><small>${s.not?.length ? '非' + s.not.map(Number).sort().join('') : ''}</small></div>`).join('')}</div>`;
-  if (!$('spells').children.length) $('spells').innerHTML = SPELLS.slice(1).map(s => `<button class="sp" data-n="${s.n}" id="sp${s.n}"><strong>${s.n} ${s.g}</strong><span>${s.name}</span><em>${s.s}</em><div class="pips"></div></button>`).join('');
+  if (!$('spells').children.length) $('spells').innerHTML = SPELLS.slice(1).map(s => `<button class="sp" data-n="${s.n}" id="sp${s.n}"><div class="n"><strong>${s.n} ${s.g}</strong><b class="left"></b></div><span>${s.name}</span><em>${s.s}</em><div class="pips"></div></button>`).join('');
   const mine = myTurn();
   for (const b of $('spells').children) { const n = +b.dataset.n; b.disabled = !mine || n < v.last; b.classList.toggle('low', mine && n < v.last); b.classList.toggle('live', mine && n >= v.last);
-    b.querySelector('.pips').innerHTML = Array.from({length: n}, (_, i) => `<i class="${i < v.used[n] ? 'u' : ''}"></i>`).join(''); b.setAttribute('aria-label', `${n} ${SPELLS[n].name}，已用 ${v.used[n]} 顆，共 ${n} 顆`); }
+    const left = n - v.used[n], tag = b.querySelector('.left'); tag.textContent = '剩' + left; tag.classList.toggle('zero', !left);
+    b.querySelector('.pips').innerHTML = Array.from({length: n}, (_, i) => `<i class="${i < v.used[n] ? 'u' : ''}"></i>`).join(''); b.setAttribute('aria-label', `${n} ${SPELLS[n].name}，還剩 ${left} 顆，共 ${n} 顆`); }
   $('endBtn').disabled = !mine || !v.casts; show('mic', online); show('ear', online);
   $('info').innerHTML = `第 ${+v.round} 輪<br>${online ? esc(G.code) : '單機'}`;
   $('logList').innerHTML = logs.map(t => `<div>${esc(t)}</div>`).join('') || '還沒有紀錄'; status();
@@ -253,7 +259,7 @@ function status(){
   if (!shown) return; const v = shown, m = $('msg'); if (busy) return;
   let t; if (G?.lost) t = '📡 和房主斷線了，正在重新連線…';
   else if (v.phase !== 'play') t = '這一輪結束了';
-  else if (v.turn !== v.me) t = `${who(v, v.turn)}思考中…`;
+  else if (v.turn !== v.me) t = v.seats[v.turn].off ? `${who(v, v.turn)}斷線，由電腦代打…` : `${who(v, v.turn)}思考中…`;
   else t = v.casts ? `可以繼續唸 ${v.last} 以上，或結束回合` : '輪到你了！猜猜自己有哪顆石頭';
   if (V.left && v.phase === 'play') { if (leftQ !== V.q || Math.abs(leftAt - Date.now() - V.left) > 5000) { leftQ = V.q; leftAt = Date.now() + V.left; } const s = Math.ceil((leftAt - Date.now()) / 1000); if (s <= 20 && s > 0) t += `（${s}）`; }
   if (m.textContent !== t) m.textContent = t; m.className = myTurn() ? 'go' : '';
